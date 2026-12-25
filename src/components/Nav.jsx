@@ -1,68 +1,85 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { profile } from '@/data/portfolio';
 
 const navLinks = [
-  { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: '#footer' },
+  { label: 'Work', href: '#work' },
+  { label: 'About', href: '#about' },
+  { label: 'Path', href: '#path' },
+  { label: 'Contact', href: '#contact' },
 ];
 
-export default function Nav() {
+const github = profile.links.find((l) => l.label === 'GitHub');
+
+export default function Nav({ ready }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > window.innerHeight * 0.5);
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  function smoothScroll(e, href) {
-    e.preventDefault();
-    const target = document.querySelector(href);
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
-  }
-
   return (
-    <motion.nav
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-      className="fixed top-0 left-0 right-0 z-50 px-8 md:px-24 py-6 flex items-center justify-between"
+    <motion.header
+      className="fixed inset-x-0 top-0 z-50"
+      initial={{ opacity: 0, y: -12 }}
+      animate={ready ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 1, ease: [0.16, 1, 0.3, 1], delay: 0.5 }}
     >
-      {/* Glass background when scrolled */}
-      <AnimatePresence>
-        {scrolled && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 glass border-b border-white/5"
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Logo */}
-      <a href="#hero" onClick={(e) => smoothScroll(e, '#hero')} className="relative z-10">
-        <span className="font-heading font-bold text-lg text-white tracking-tight">
-          VK<span className="text-neon-cyan">.</span>
-        </span>
-      </a>
-
-      {/* Links */}
-      <div className="relative z-10 hidden md:flex items-center gap-8">
-        {navLinks.map((link) => (
-          <a
-            key={link.label}
-            href={link.href}
-            onClick={(e) => smoothScroll(e, link.href)}
-            className="font-sans text-sm text-[#888] hover:text-white transition-colors duration-300 tracking-wide"
-          >
-            {link.label}
+      <div
+        className={`pointer-events-none absolute inset-0 bg-gradient-to-b from-ink via-ink/85 to-transparent transition-opacity duration-700 ${
+          scrolled ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+      <div className="label relative grid grid-cols-12 gap-x-4 px-5 pb-10 pt-5 md:px-10 md:pt-7">
+        <div className="col-span-5 md:col-span-3">
+          <a href="#top" className="text-bone transition-colors hover:text-gold">
+            {profile.name}
           </a>
-        ))}
+          <p className="text-muted">{profile.role}</p>
+        </div>
+
+        <div className="col-span-7 md:col-span-5">
+          <nav aria-label="Primary">
+            <ul className="flex justify-end gap-4 md:justify-start md:gap-6">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className="link-sweep text-bone hover:text-gold">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <p
+            className={`mt-3 hidden max-w-[36ch] text-muted transition-opacity duration-500 md:block ${
+              scrolled ? 'opacity-0' : 'opacity-100'
+            }`}
+          >
+            Agents, retrieval and distributed systems for network operations.
+          </p>
+        </div>
+
+        <div className="hidden text-right md:col-span-4 md:block">
+          <a href={`mailto:${profile.email}`} className="link-sweep text-gold">
+            Get in touch →
+          </a>
+          <p>
+            <a
+              href={github.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted transition-colors hover:text-bone"
+            >
+              GitHub ↗
+            </a>
+          </p>
+        </div>
       </div>
-    </motion.nav>
+    </motion.header>
   );
 }

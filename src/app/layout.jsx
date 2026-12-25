@@ -1,18 +1,29 @@
-import { Inter, Space_Grotesk } from 'next/font/google';
+import { Inter_Tight, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
+const sans = Inter_Tight({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const serif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
 
 export const metadata = {
-  title: 'Vedant Kaushik — Senior Backend Engineer',
+  title: 'Vedant Kaushik — Senior AI & Backend Engineer',
   description:
-    'Senior Backend Engineer with 6+ years designing high-throughput distributed systems. Expert in Python, Kubernetes, and Cloud Architecture.',
+    'Vedant Kaushik builds AI agents, retrieval pipelines, and Python backends for network operations.',
+};
+
+export const viewport = {
+  themeColor: '#0d0b09',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} ${spaceGrotesk.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

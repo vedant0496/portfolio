@@ -1,24 +1,32 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/components/**/*.{js,jsx}',
+    './src/app/**/*.{js,jsx}',
   ],
   theme: {
     extend: {
       colors: {
-        background: '#0a0a0a',
-        'neon-cyan': '#00f5ff',
-        'neon-purple': '#bf5fff',
-        'glass-border': 'rgba(255,255,255,0.08)',
+        ink: '#0d0b09',
+        'ink-2': '#161310',
+        bone: '#efe9dd',
+        muted: '#8c857a',
+        faint: '#4a453e',
+        gold: '#e3a944',
+        'gold-deep': '#a8741c',
+        line: 'rgba(239, 233, 221, 0.12)',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
-        heading: ['"Space Grotesk"', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-serif)', 'Georgia', 'serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
       },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+      letterSpacing: {
+        tightest: '-0.065em',
+        label: '0.08em',
+      },
+      transitionTimingFunction: {
+        expo: 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
     },
   },

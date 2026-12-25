@@ -1,32 +1,38 @@
 'use client';
 
+import { useState } from 'react';
 import dynamic from 'next/dynamic';
+import { MotionConfig } from 'framer-motion';
+import Loader from '@/components/Loader';
+import SmoothScroll from '@/components/SmoothScroll';
 import Nav from '@/components/Nav';
 import Hero from '@/components/sections/Hero';
-import Experience from '@/components/sections/Experience';
+import About from '@/components/sections/About';
 import Projects from '@/components/sections/Projects';
+import Experience from '@/components/sections/Experience';
 import Footer from '@/components/sections/Footer';
 
-// Dynamically import the 3D Scene (no SSR — Three.js requires browser APIs)
-const Scene = dynamic(() => import('@/components/3d/Scene'), {
-  ssr: false,
-  loading: () => null,
-});
+// Three.js needs browser APIs, so the scene is client-only.
+const Scene = dynamic(() => import('@/components/3d/Scene'), { ssr: false, loading: () => null });
 
 export default function Home() {
-  return (
-    <>
-      {/* Fixed full-screen 3D canvas — sits behind all content */}
-      <Scene />
+  const [ready, setReady] = useState(false);
 
-      {/* Scrollable HTML content */}
-      <div id="content">
-        <Nav />
-        <Hero />
-        <Experience />
+  return (
+    <MotionConfig reducedMotion="user">
+      <Loader onDone={() => setReady(true)} />
+      <SmoothScroll />
+      <Scene />
+      <div className="atmosphere" aria-hidden="true" />
+
+      <Nav ready={ready} />
+      <main className="relative z-10">
+        <Hero ready={ready} />
+        <About />
         <Projects />
-        <Footer />
-      </div>
-    </>
+        <Experience />
+      </main>
+      <Footer />
+    </MotionConfig>
   );
 }

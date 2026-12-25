@@ -2,121 +2,95 @@
 
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { useMagneticHover } from '@/hooks/useMagneticHover';
+import RevealLines from '@/components/ui/RevealLines';
+import Em from '@/components/ui/Em';
+import { useSceneSection } from '@/hooks/useSceneSection';
+import { SHAPES } from '@/lib/scene-state';
+import { profile } from '@/data/portfolio';
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.18,
-      delayChildren: 0.3,
-    },
-  },
-};
+const EASE = [0.16, 1, 0.3, 1];
+const WORDS = ['Vedant', 'Kaushik'];
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] },
-  },
-};
+function Wordmark({ play }) {
+  let index = 0;
+  return (
+    <h1
+      aria-label={profile.name}
+      className="-ml-[0.05em] select-none whitespace-nowrap font-semibold leading-[0.8] tracking-tightest text-bone text-[27vw] md:text-[15.3vw]"
+    >
+      {WORDS.map((word, w) => (
+        <span key={word} aria-hidden="true" className="block md:inline">
+          {w > 0 && <span className="hidden md:inline"> </span>}
+          <span className="inline-block overflow-hidden pb-[0.1em] align-bottom">
+            {word.split('').map((char, c) => {
+              const delay = 0.15 + index++ * 0.035;
+              return (
+                <motion.span
+                  key={`${word}-${c}`}
+                  className="inline-block"
+                  initial={{ y: '110%' }}
+                  animate={{ y: play ? '0%' : '110%' }}
+                  transition={{ duration: 1.2, ease: EASE, delay }}
+                >
+                  {char}
+                </motion.span>
+              );
+            })}
+          </span>
+        </span>
+      ))}
+    </h1>
+  );
+}
 
-export default function Hero() {
-  const magneticRef = useMagneticHover(0.35);
+export default function Hero({ ready }) {
+  const ref = useRef(null);
+  useSceneSection(ref, SHAPES.chip, { id: 'hero' });
 
-  function scrollToWork() {
-    document.getElementById('experience')?.scrollIntoView({ behavior: 'smooth' });
-  }
+  const fade = (delay) => ({
+    initial: { opacity: 0 },
+    animate: { opacity: ready ? 1 : 0 },
+    transition: { duration: 1.2, delay },
+  });
 
   return (
     <section
-      id="hero"
-      className="section relative flex items-center justify-start min-h-screen px-8 md:px-24"
+      id="top"
+      ref={ref}
+      className="relative flex min-h-[100svh] flex-col justify-end px-5 pb-6 pt-36 md:px-10 md:pb-8"
     >
-      {/* Subtle radial glow behind text */}
-      <div
-        className="pointer-events-none absolute left-0 top-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(0, 245, 255, 0.06) 0%, transparent 70%)',
-        }}
-      />
-
-      <motion.div
-        className="max-w-4xl"
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-      >
-        {/* Eyebrow */}
-        <motion.p
-          variants={itemVariants}
-          className="font-sans text-sm tracking-[0.3em] uppercase text-neon-cyan mb-6"
-        >
-          Senior Backend Engineer · Distributed Systems · Cloud Architecture
+      <div className="mb-[5vh] grid grid-cols-12 gap-x-4 gap-y-5 md:mb-[7vh]">
+        <motion.p className="label col-span-12 text-muted md:col-span-3" {...fade(0.4)}>
+          <span className="text-gold">(01)</span> Agents + backend
         </motion.p>
+        <RevealLines
+          as="p"
+          play={ready}
+          delay={0.35}
+          className="col-span-12 text-[clamp(1.55rem,3vw,3rem)] font-normal leading-[1.08] tracking-[-0.035em] text-bone md:col-span-7 md:col-start-6"
+          lines={[
+            <>
+              I build AI agents that <Em>debug,</Em>
+            </>,
+            <>
+              <Em>triage and fix</Em> real systems,
+            </>,
+            <>and the backends they run on.</>,
+          ]}
+        />
+      </div>
 
-        {/* Headline */}
-        <motion.h1
-          variants={itemVariants}
-          className="font-heading font-bold leading-[1.05] text-5xl md:text-7xl lg:text-8xl text-white mb-8"
-        >
-          Scaling Systems
-          <br />
-          to <span className="gradient-text">99.99%</span>
-          <br />
-          Availability.
-        </motion.h1>
+      <Wordmark play={ready} />
 
-        {/* Subheadline */}
-        <motion.p
-          variants={itemVariants}
-          className="font-sans text-lg md:text-xl text-[#888] max-w-xl mb-12 leading-relaxed"
-        >
-          Vedant Kaushik — Senior Backend Engineer with 6+ years designing
-          high-throughput distributed systems. Expert in Python, Kubernetes,
-          and Cloud Architecture. Reducing P99 latency by 40% at Ciena.
-        </motion.p>
-
-        {/* CTA */}
-        <motion.div variants={itemVariants}>
-          <div ref={magneticRef} className="magnetic-btn inline-block">
-            <button
-              onClick={scrollToWork}
-              className="relative group font-heading font-semibold text-base tracking-wide px-10 py-4 rounded-full overflow-hidden border border-neon-cyan/40 text-neon-cyan transition-colors duration-300 hover:border-neon-cyan"
-            >
-              {/* Background fill on hover */}
-              <span className="absolute inset-0 rounded-full bg-neon-cyan opacity-0 group-hover:opacity-10 transition-opacity duration-300" />
-              <span className="relative z-10 flex items-center gap-3">
-                Explore Work
-                <svg
-                  className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </span>
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          variants={itemVariants}
-          className="mt-20 flex items-center gap-3 text-[#555] text-xs tracking-widest uppercase"
-        >
-          <motion.div
-            animate={{ y: [0, 6, 0] }}
-            transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-            className="w-[1px] h-8 bg-gradient-to-b from-neon-cyan to-transparent"
-          />
-          Scroll
-        </motion.div>
+      <motion.div className="label mt-6 grid grid-cols-12 gap-x-4 text-muted md:mt-8" {...fade(0.9)}>
+        <span className="col-span-6 md:col-span-3">{profile.location}</span>
+        <a href="#about" className="hidden transition-colors hover:text-bone md:col-span-5 md:block">
+          Scroll to explore ↓
+        </a>
+        <span className="col-span-6 flex items-center justify-end gap-2.5 md:col-span-4">
+          <span className="animate-pulse-dot h-1.5 w-1.5 rounded-full bg-gold" />
+          Building at Ciena
+        </span>
       </motion.div>
     </section>
   );
